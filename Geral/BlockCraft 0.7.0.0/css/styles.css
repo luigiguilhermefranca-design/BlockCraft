@@ -1,0 +1,1051 @@
+/* =====================================================================
+           ESTILOS CSS - INTERFACE DE USUÁRIO, MENUS E HUD
+           ===================================================================== */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        :root {
+            --mc-yellow: #FFFF00;
+            --mc-gray-dark: #313131;
+            --mc-gray-light: #C6C6C6;
+            --mc-shadow: #000000;
+            --mc-btn-bg: #6e6e6e;
+            --mc-btn-hover: #7a7a7a;
+            --mc-text-shadow: 2px 2px 0px #000;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none; 
+            -webkit-user-select: none;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #000; 
+            font-family: 'Press Start 2P', 'Segoe UI', Tahoma, sans-serif;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #gameCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .overlay {
+            position: fixed;
+            top: 0; 
+            left: 0;
+            width: 100%; 
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(6px); 
+            transition: opacity 0.2s ease-in-out;
+        }
+
+        .menu-hidden { 
+            display: none !important; 
+            opacity: 0; 
+        }
+
+        .top-bar {
+            position: absolute;
+            top: 0; 
+            left: 0;
+            width: 100%; 
+            height: 70px;
+            background-color: var(--mc-gray-light);
+            border-bottom: 5px solid #555;
+            display: flex;
+            align-items: center;
+            padding: 0 30px;
+            color: #333;
+            font-size: 16px;
+            text-shadow: 1px 1px 0px #fff;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.5);
+        }
+
+        .btn-back {
+            cursor: pointer;
+            font-size: 28px;
+            background: #888;
+            border: 4px solid #000;
+            color: white;
+            padding: 5px 20px;
+            margin-right: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset -3px -3px 0px #444, inset 3px 3px 0px #aaa;
+            transition: background 0.1s;
+        }
+
+        .btn-back:hover { background: #999; }
+        .btn-back:active { box-shadow: inset 3px 3px 0px #444; transform: scale(0.95); }
+
+        .mc-button {
+            width: 420px;
+            padding: 20px;
+            margin: 12px;
+            background-color: var(--mc-btn-bg);
+            border: 4px solid #000;
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: inset -4px -4px 0px #333, inset 4px 4px 0px #999;
+            text-shadow: var(--mc-text-shadow);
+            position: relative;
+            transition: transform 0.1s;
+        }
+
+        .mc-button:hover { background-color: var(--mc-btn-hover); border-color: #fff; }
+        .mc-button:active { top: 2px; box-shadow: inset 4px 4px 0px #333; transform: scale(0.98); }
+
+        .mc-input {
+            width: 400px; padding: 18px; background: #000; border: 4px solid #555;
+            color: #fff; font-family: 'Press Start 2P', cursive; font-size: 14px;
+            margin: 15px; outline: none; text-align: center;
+        }
+
+        .mc-input:focus { border-color: #fff; box-shadow: 0px 0px 10px rgba(255,255,255,0.5); }
+
+        .game-title {
+            font-family: 'Press Start 2P', cursive; font-size: 65px; color: var(--mc-yellow);
+            text-shadow: 6px 6px 0px #3f3f00, 8px 8px 0px #000; margin-bottom: 0px;
+            text-align: center; line-height: 1.2; letter-spacing: -2px;
+        }
+
+        .game-subtitle {
+            font-family: 'Press Start 2P', cursive; font-size: 20px; color: #5555FF;
+            text-shadow: 2px 2px 0px #000; margin-top: 10px; margin-bottom: 50px;
+            text-align: center;
+        }
+
+        #version-display {
+            position: absolute; bottom: 20px; right: 20px; color: #00FF00;
+            font-family: 'Press Start 2P', monospace; font-size: 14px;
+            z-index: 1000; text-shadow: 2px 2px 0px #000; pointer-events: none;
+        }
+
+        .world-list {
+            width: 550px; max-height: 350px; overflow-y: auto; background: rgba(0,0,0,0.6);
+            border: 4px solid #000; padding: 15px; margin-bottom: 25px;
+            box-shadow: inset 0px 0px 20px rgba(0,0,0,0.8);
+        }
+        
+        .world-item {
+            padding: 20px; background: rgba(40,40,40,0.8); border: 3px solid #555;
+            margin-bottom: 10px; cursor: pointer; display: flex; flex-direction: column;
+            gap: 10px; color: #fff; transition: all 0.1s;
+        }
+
+        .world-item:hover { background: rgba(70,70,70,0.9); border-color: #fff; transform: scale(1.02); }
+        .world-item-title { font-size: 14px; color: var(--mc-yellow); text-shadow: 2px 2px 0 #000; }
+        .world-item-details { font-size: 10px; color: #aaa; display: flex; justify-content: space-between; }
+
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: #111; border-left: 2px solid #333; }
+        ::-webkit-scrollbar-thumb { background: #555; border: 2px solid #111; }
+        ::-webkit-scrollbar-thumb:hover { background: #777; }
+
+        .config-row { display: flex; flex-direction: column; align-items: center; width: 500px; margin: 20px; color: white; font-size: 12px; gap: 15px; }
+        .legacy-settings-panel { display: none !important; }
+
+        #btn-fullscreen {
+            position: absolute; bottom: 20px; right: 20px; width: 40px; height: 40px;
+            background: rgba(0,0,0,0.6); border: 2px solid white; color: white;
+            display: flex; align-items: center; justify-content: center; font-size: 20px;
+            cursor: pointer; z-index: 1000;
+        }
+
+        .menu-btn {
+            background: #6b6b6b; color: #fff; border: 3px solid;
+            border-top-color: #aaa; border-left-color: #aaa; border-bottom-color: #222; border-right-color: #222;
+            padding: 10px; font-family: 'Press Start 2P', monospace; font-size: 10px; cursor: pointer;
+            text-shadow: 2px 2px 0 #000;
+        }
+
+        .menu-btn:hover { background: #7c7c7c; }
+
+        .settings-tabs-layout {
+            display: flex; width: 100%; height: 100%; max-width: 800px; margin: 0 auto; padding: 90px 20px 20px;
+            box-sizing: border-box;
+        }
+
+        .settings-tabs-sidebar {
+            width: 30%; border-right: 4px solid white; display: flex; flex-direction: column; gap: 10px; padding-right: 15px;
+        }
+
+        .settings-back-btn { margin-top: auto; }
+        .settings-tab-panel { width: 70%; padding-left: 20px; display: flex; flex-direction: column; gap: 15px; }
+        .settings-tab-panel.hidden-tab { display: none; }
+        .settings-tab-panel h2 { color: yellow; text-shadow: var(--mc-text-shadow); margin: 0 0 8px; }
+
+        .settings-card {
+            background: rgba(0,0,0,0.5); padding: 10px; border: 2px solid #555; color: #fff;
+            display: flex; flex-direction: column; gap: 10px;
+        }
+
+        .settings-card label { font-family: 'Press Start 2P', monospace; font-size: 10px; }
+        .settings-card input, .settings-card select { width: 100%; box-sizing: border-box; }
+        #gamemode-warning { color: #ff5555; font-size: 10px; margin-top: 5px; display: none; }
+
+        .friends-title { color: yellow; text-shadow: var(--mc-text-shadow); }
+        .friends-add-row { display: flex; gap: 10px; margin-bottom: 20px; }
+        .friends-add-row input { padding: 10px; font-family: 'Press Start 2P', monospace; font-size: 10px; width: 250px; }
+        .friends-columns { display: flex; gap: 20px; width: 90%; max-width: 700px; }
+        .friends-panel { flex: 1; border: 2px solid white; background: rgba(0,0,0,0.5); padding: 10px; height: 250px; overflow-y: auto; }
+        .friends-panel h3 { color: #aaffaa; font-size: 12px; text-align: center; }
+        .friends-back { margin-top: 20px; width: 200px; }
+        .friend-row {
+            color: white; font-family: sans-serif; font-size: 14px; display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 8px; background: #1f1f1f; padding: 10px; border: 1px solid #555;
+        }
+        .friend-row b { color: yellow; }
+        .friend-row button { margin-left: 8px; cursor: pointer; background: transparent; border: 0; font-size: 18px; }
+        .friend-empty { color: gray; font-size: 10px; }
+
+        #crosshair-container {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            text-align: center; pointer-events: none; z-index: 100;
+        }
+
+        #crosshair {
+            position: relative; width: 20px; height: 20px; pointer-events: none; z-index: 10;
+        }
+
+        #crosshair::before, #crosshair::after {
+            content: ''; position: absolute; background-color: rgba(255, 255, 255, 0.9); box-shadow: 0 0 2px rgba(0,0,0,0.8);
+        }
+
+        #crosshair::before { top: 9px; left: 0; width: 20px; height: 2px; }
+        #crosshair::after { top: 0; left: 9px; width: 2px; height: 20px; }
+
+        #cooldown-bg {
+            width: 40px; height: 6px; background: rgba(0,0,0,0.5);
+            border: 1px solid #000; margin-top: 5px; margin-left: -10px; display: none;
+        }
+
+        #cooldown-fill {
+            width: 0%; height: 100%; background: white; transition: width 0.1s linear;
+        }
+
+        /* =====================================================================
+           ESTILOS DO NOVO HUD: BARRAS DE VIDA E FOME MÉDIOS
+           ===================================================================== */
+        #hud-status-bars {
+            position: absolute;
+            bottom: 85px; /* Distância calculada para ficar exatamente acima da hotbar */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 530px; /* Alinhado com o tamanho do hotbar */
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .status-container { display: flex; gap: -2px; }
+        /* Tamanho Médio (24px) para os Ícones de Status */
+        .status-icon { width: 24px; height: 24px; background-size: cover; image-rendering: pixelated; margin-right: -4px; }
+
+        /* Overlay de Dano Visual (Sangue/Bordas Vermelhas) */
+        #damage-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            box-shadow: inset 0 0 150px rgba(255, 0, 0, 0);
+            pointer-events: none; z-index: 50; transition: box-shadow 0.2s ease-out;
+        }
+        .damage-flash { box-shadow: inset 0 0 180px rgba(255, 0, 0, 0.8) !important; }
+
+        #water-vision-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 49; opacity: 0; transition: opacity 0.35s ease;
+            background:
+                radial-gradient(circle at 18% 24%, rgba(255,255,255,0.16) 0 2px, transparent 3px),
+                radial-gradient(circle at 72% 34%, rgba(255,255,255,0.12) 0 3px, transparent 4px),
+                radial-gradient(circle at 42% 72%, rgba(255,255,255,0.14) 0 2px, transparent 3px),
+                linear-gradient(rgba(25, 130, 210, 0.30), rgba(16, 90, 180, 0.22));
+        }
+
+        #water-vision-overlay.in-water {
+            opacity: 1;
+            backdrop-filter: hue-rotate(190deg) saturate(1.25);
+        }
+
+        #water-vision-overlay.splash {
+            opacity: 0.65;
+            background:
+                radial-gradient(circle at 14% 18%, rgba(180,230,255,0.65) 0 2px, transparent 4px),
+                radial-gradient(circle at 30% 64%, rgba(180,230,255,0.45) 0 3px, transparent 5px),
+                radial-gradient(circle at 62% 28%, rgba(180,230,255,0.55) 0 2px, transparent 4px),
+                radial-gradient(circle at 82% 72%, rgba(180,230,255,0.50) 0 3px, transparent 5px);
+        }
+
+        /* Hotbar e Offhand */
+        #hotbar-container {
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: flex-end; gap: 20px; z-index: 10;
+        }
+
+        #hotbar {
+            display: flex; gap: 6px; background-color: rgba(20, 20, 20, 0.7);
+            padding: 8px; border-radius: 4px; border: 4px solid #111; box-shadow: 0 6px 15px rgba(0,0,0,0.8);
+        }
+
+        #offhand-display {
+            display: flex; background-color: rgba(20, 20, 20, 0.7); padding: 8px;
+            border-radius: 4px; border: 4px solid #111; box-shadow: 0 6px 15px rgba(0,0,0,0.8);
+        }
+
+        .slot {
+            width: 52px; height: 52px; background-color: rgba(139, 139, 139, 0.8); border: 3px solid;
+            border-top-color: #373737; border-left-color: #373737; border-bottom-color: #FFF; border-right-color: #FFF;
+            display: flex; align-items: center; justify-content: center; position: relative;
+            background-size: cover; background-position: center; image-rendering: pixelated; transition: transform 0.1s;
+        }
+
+        .slot.active {
+            border-color: #FFF; box-shadow: 0 0 12px rgba(255, 255, 255, 0.9), inset 0 0 10px rgba(255, 255, 255, 0.4);
+            transform: scale(1.1); background-color: rgba(180, 180, 180, 0.9); z-index: 2;
+        }
+
+        .slot:hover { background-color: rgba(170, 170, 170, 0.9); }
+
+        .slot-number {
+            position: absolute; top: 4px; left: 6px; color: white; font-size: 12px;
+            text-shadow: 2px 2px 0 #000; pointer-events: none;
+        }
+
+        .item-count {
+            position: absolute; bottom: 2px; right: 4px; color: white; font-size: 12px;
+            font-family: 'Press Start 2P', monospace; text-shadow: 2px 2px 0 #000; pointer-events: none;
+        }
+
+        #debug {
+            position: absolute; top: 15px; left: 15px; color: #FFF; background: rgba(0, 0, 0, 0.6);
+            padding: 15px; font-family: monospace; font-size: 14px; font-weight: bold;
+            pointer-events: none; z-index: 10; border: 2px solid #333; line-height: 1.8; text-shadow: 1px 1px 0 #000;
+        }
+
+        #debug span { color: #00FF00; }
+        .hud-hidden { display: none !important; }
+
+        /* =====================================================================
+           ESTILOS DO SISTEMA DE INVENTÁRIO
+           ===================================================================== */
+        #screen-inventory { background: rgba(0, 0, 0, 0.6); z-index: 150; flex-direction: row; gap: 18px; align-items: center; justify-content: center; }
+
+        .mc-inventory-container {
+            background-color: #C6C6C6; border: 4px solid #000;
+            box-shadow: inset -4px -4px 0px #555, inset 4px 4px 0px #FFF;
+            padding: 16px; display: flex; flex-direction: column; gap: 16px; image-rendering: pixelated; position: relative;
+        }
+
+        .creative-inventory-panel {
+            width: 310px; max-height: 660px; background-color: #C6C6C6; border: 4px solid #000;
+            box-shadow: inset -4px -4px 0px #555, inset 4px 4px 0px #FFF;
+            padding: 12px; display: none; gap: 10px; image-rendering: pixelated;
+        }
+
+        .creative-inventory-panel.active { display: flex; }
+
+        .creative-tabs {
+            display: flex; flex-direction: column; gap: 8px; width: 58px;
+        }
+
+        .creative-tab {
+            width: 52px; height: 52px; background-color: #8B8B8B; border-top: 3px solid #FFF; border-left: 3px solid #FFF;
+            border-bottom: 3px solid #373737; border-right: 3px solid #373737; cursor: pointer; font-size: 26px;
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .creative-tab.active {
+            background-color: #E0E0E0; border-top-color: #373737; border-left-color: #373737;
+            border-bottom-color: #FFF; border-right-color: #FFF;
+        }
+
+        .creative-content { flex: 1; min-width: 0; }
+        .creative-title { color: #373737; font-size: 10px; margin-bottom: 10px; min-height: 12px; }
+
+        .creative-items {
+            display: grid; grid-template-columns: repeat(4, 52px); gap: 6px; max-height: 600px; overflow-y: auto;
+            background: #8B8B8B; padding: 8px; border-top: 3px solid #373737; border-left: 3px solid #373737;
+            border-bottom: 3px solid #FFF; border-right: 3px solid #FFF;
+        }
+
+        .creative-section-label {
+            grid-column: 1 / -1; color: #222; font-size: 9px; line-height: 1.4; padding: 5px 2px 0;
+            text-shadow: 1px 1px 0 rgba(255,255,255,0.4);
+        }
+
+        .creative-item {
+            width: 52px; height: 52px; background-color: #8B8B8B; border-top: 3px solid #373737; border-left: 3px solid #373737;
+            border-bottom: 3px solid #FFF; border-right: 3px solid #FFF; position: relative; background-size: cover;
+            background-position: center; cursor: pointer; image-rendering: pixelated;
+        }
+
+        .creative-item:hover { background-color: #A0A0A0; }
+
+        .inv-top-section { display: flex; justify-content: space-between; align-items: flex-start; gap: 40px; }
+        .inv-player-section { display: flex; gap: 10px; }
+        .inv-armor-slots { display: flex; flex-direction: column; gap: 4px; }
+
+        .inv-armor-slot {
+            width: 52px; height: 52px; background-color: #8B8B8B;
+            border-top: 3px solid #373737; border-left: 3px solid #373737;
+            border-bottom: 3px solid #FFF; border-right: 3px solid #FFF;
+            position: relative; background-size: cover; background-position: center;
+        }
+
+        .inv-armor-slot[data-type="helmet"]::before { content: "H"; position: absolute; color: rgba(255,255,255,0.3); top: 15px; left: 18px; font-size: 20px; pointer-events: none;}
+        .inv-armor-slot[data-type="chest"]::before { content: "C"; position: absolute; color: rgba(255,255,255,0.3); top: 15px; left: 18px; font-size: 20px; pointer-events: none;}
+        .inv-armor-slot[data-type="legs"]::before { content: "L"; position: absolute; color: rgba(255,255,255,0.3); top: 15px; left: 18px; font-size: 20px; pointer-events: none;}
+        .inv-armor-slot[data-type="boots"]::before { content: "B"; position: absolute; color: rgba(255,255,255,0.3); top: 15px; left: 18px; font-size: 20px; pointer-events: none;}
+        .inv-armor-slot.has-item::before { display: none; }
+
+        .inv-player-preview {
+            width: 100px; height: 140px; background-color: #000; border: 3px solid #555;
+            display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;
+        }
+
+        .steve-model { position: relative; width: 64px; height: 128px; transform: scale(0.9); margin-top: 10px; }
+        .steve-head { position: absolute; top: 0; left: 16px; width: 32px; height: 32px; background: #bda282; border-bottom: 4px solid #4a2f1d; }
+        .steve-hair { position: absolute; top: 0; left: 0; width: 32px; height: 8px; background: #4a2f1d; }
+        .steve-eyes { position: absolute; top: 16px; left: 4px; width: 24px; height: 4px; display: flex; justify-content: space-between; }
+        .steve-eye { width: 8px; height: 4px; background: #fff; position: relative; }
+        .steve-pupil { position: absolute; right: 0; top: 0; width: 4px; height: 4px; background: #3c2a6b; }
+        .steve-body { position: absolute; top: 32px; left: 16px; width: 32px; height: 48px; background: #00a8a8; }
+        .steve-arm-l { position: absolute; top: 32px; left: 0px; width: 16px; height: 48px; background: #bda282; border-top: 16px solid #00a8a8; }
+        .steve-arm-r { position: absolute; top: 32px; left: 48px; width: 16px; height: 48px; background: #bda282; border-top: 16px solid #00a8a8; }
+        .steve-leg-l { position: absolute; top: 80px; left: 16px; width: 16px; height: 48px; background: #3b3b8c; border-bottom: 8px solid #555; }
+        .steve-leg-r { position: absolute; top: 80px; left: 32px; width: 16px; height: 48px; background: #3b3b8c; border-bottom: 8px solid #555; }
+
+        .inv-offhand-wrapper { display: flex; align-items: flex-end; margin-left: -50px; z-index: 5; }
+        
+        .inv-offhand-slot {
+            width: 52px; height: 52px; background-color: #8B8B8B;
+            border-top: 3px solid #373737; border-left: 3px solid #373737;
+            border-bottom: 3px solid #FFF; border-right: 3px solid #FFF;
+            position: relative; background-size: cover; background-position: center;
+        }
+        .inv-offhand-slot[data-type="shield"]::before { content: "🛡️"; position: absolute; top: 14px; left: 14px; font-size: 18px; opacity: 0.3; pointer-events: none;}
+        .inv-offhand-slot.has-item::before { display: none; }
+
+        .inv-crafting-section { display: flex; align-items: center; gap: 20px; }
+        .inv-crafting-grid { display: grid; grid-template-columns: repeat(2, 52px); grid-template-rows: repeat(2, 52px); gap: 4px; }
+        .inv-crafting-arrow { font-size: 30px; color: #555; text-shadow: 2px 2px 0px #FFF; }
+        .inv-result-slot {
+            width: 52px; height: 52px; background-color: #8B8B8B; border-top: 3px solid #373737; border-left: 3px solid #373737;
+            border-bottom: 3px solid #FFF; border-right: 3px solid #FFF; position: relative; background-size: cover; background-position: center;
+        }
+
+        .inv-main-grid {
+            display: grid; grid-template-columns: repeat(9, 52px); grid-template-rows: repeat(3, 52px); gap: 4px;
+            background: #8B8B8B; padding: 8px; border-top: 3px solid #373737; border-left: 3px solid #373737;
+            border-bottom: 3px solid #FFF; border-right: 3px solid #FFF;
+        }
+
+        .inv-hotbar-grid {
+            display: grid; grid-template-columns: repeat(9, 52px); gap: 4px; background: #8B8B8B; padding: 8px;
+            border-top: 3px solid #373737; border-left: 3px solid #373737; border-bottom: 3px solid #FFF; border-right: 3px solid #FFF; margin-top: 10px;
+        }
+
+        .inv-slot-common {
+            width: 52px; height: 52px; background-color: #8B8B8B; border-top: 3px solid #373737; border-left: 3px solid #373737;
+            border-bottom: 3px solid #FFF; border-right: 3px solid #FFF; position: relative; background-size: cover; background-position: center; cursor: pointer; image-rendering: pixelated;
+        }
+
+        .inv-slot-common:hover { background-color: #A0A0A0; }
+        .inv-title { font-size: 10px; color: #373737; margin-bottom: -10px; }
+
+        .workstation-panel {
+            display: none; min-width: 282px; min-height: 166px; align-items: center; justify-content: center; gap: 16px;
+        }
+
+        .workstation-panel.active { display: flex; }
+
+        .workbench-grid-3 {
+            display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(3, 52px); gap: 4px;
+        }
+
+        .furnace-panel {
+            display: grid; grid-template-columns: 62px 40px 62px; grid-template-rows: 52px 32px 52px; gap: 6px;
+            align-items: center; justify-items: center;
+        }
+
+        .furnace-input { grid-column: 1; grid-row: 1; }
+        .furnace-fuel { grid-column: 1; grid-row: 3; }
+        .furnace-result { grid-column: 3; grid-row: 2 / span 2; }
+
+        .furnace-fire {
+            grid-column: 1; grid-row: 2; width: 24px; height: 28px; align-self: center;
+            background: linear-gradient(to top, #ff6a00 var(--fire-fill, 0%), transparent var(--fire-fill, 0%));
+            clip-path: polygon(50% 0, 70% 28%, 64% 50%, 86% 72%, 65% 100%, 35% 100%, 14% 72%, 36% 50%, 30% 28%);
+            border: 2px solid rgba(0,0,0,0.5);
+        }
+
+        .furnace-progress {
+            grid-column: 2; grid-row: 2; width: 34px; height: 14px; background: #6f6f6f; border: 2px solid #373737; position: relative;
+        }
+
+        .furnace-progress::after {
+            content: ""; position: absolute; left: 0; top: 0; height: 100%; width: var(--smelt-fill, 0%);
+            background: #f4c542;
+        }
+
+        .inventory-trash {
+            position: absolute; left: 14px; bottom: 14px; width: 42px; height: 42px; background: #b90000; color: #fff;
+            border-top: 3px solid #ff7777; border-left: 3px solid #ff7777; border-bottom: 3px solid #460000; border-right: 3px solid #460000;
+            display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; text-shadow: 2px 2px 0 #000;
+        }
+
+        .inventory-trash:hover { background: #e00000; }
+
+        #drag-item-cursor {
+            position: fixed; width: 52px; height: 52px; pointer-events: none; z-index: 9999;
+            background-size: cover; background-position: center; display: none; image-rendering: pixelated;
+        }
+        
+        #drag-item-count {
+            position: absolute; bottom: 2px; right: 4px; color: white; font-size: 12px;
+            font-family: 'Press Start 2P', monospace; text-shadow: 2px 2px 0 #000;
+        }
+/* =====================================================================
+           ESTILOS DO NOVO SISTEMA DE MODS E MUNDOS
+           ===================================================================== */
+        .mods-layout { display: flex; width: 100%; height: calc(100vh - 70px); margin-top: 70px; }
+        .mods-sidebar { width: 250px; background: #222; border-right: 4px solid #555; padding: 20px 0; display: flex; flex-direction: column; gap: 10px; }
+        .mods-content { flex: 1; padding: 30px; display: flex; flex-direction: column; align-items: center; overflow-y: auto; }
+        .sidebar-btn { padding: 15px; color: white; cursor: pointer; border: 2px solid transparent; font-size: 12px; }
+        .sidebar-btn:hover { background: #333; border-color: #555; }
+        .sidebar-btn.active { background: #444; border-color: var(--mc-yellow); color: var(--mc-yellow); }
+        
+        .mod-card { position: relative; background: rgba(40,40,40,0.9); border: 4px solid #fff; padding: 20px; width: 250px; text-align: center; box-shadow: inset -3px -3px 0px #222, inset 3px 3px 0px #888; }
+        .mod-actions { display: none; position: absolute; bottom: 5px; right: 5px; gap: 5px; }
+        .mod-card:hover .mod-actions { display: flex; }
+        .mod-action-btn { background: #555; border: 2px solid #000; cursor: pointer; padding: 5px; font-size: 16px; transition: transform 0.1s; }
+        .mod-action-btn:hover { background: #777; transform: scale(1.1); }
+
+        #world-container > .world-item {
+            position: relative;
+            padding: 0;
+            margin-bottom: 10px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            gap: 0;
+            cursor: default;
+            display: block;
+        }
+        #world-container > .world-item:hover {
+            transform: none;
+            border-color: transparent;
+            background: transparent;
+        }
+        #world-container .world-item-play {
+            padding: 20px;
+            background: rgba(40,40,40,0.8);
+            border: 3px solid #555;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            color: #fff;
+            transition: all 0.1s;
+        }
+        #world-container .world-item-play:hover {
+            background: rgba(70,70,70,0.9);
+            border-color: #fff;
+            transform: scale(1.02);
+        }
+        .world-edit-btn { display: none; position: absolute; bottom: 10px; right: 10px; background: #555; border: 2px solid #000; padding: 5px; cursor: pointer; z-index: 2; }
+        #world-container .world-item:hover .world-edit-btn { display: block; }
+        
+        .edit-layout { display: flex; width: 800px; height: 500px; background: rgba(0,0,0,0.9); border: 4px solid #fff; }
+        .edit-tabs { width: 200px; background: #222; border-right: 4px solid #555; }
+        .edit-tab-btn { padding: 20px; color: white; cursor: pointer; border-bottom: 2px solid #444; }
+        .edit-tab-btn.active { background: #444; color: var(--mc-yellow); }
+        .edit-content { flex: 1; padding: 20px; }
+
+        #screen-chat {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            z-index: 50;
+            pointer-events: none;
+        }
+
+        #chat-log {
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 8px 12px;
+            margin: 0 0 4px 0;
+            font-size: 11px;
+            line-height: 1.6;
+            text-shadow: 1px 1px 0 #000;
+            pointer-events: none;
+        }
+
+        #chat-log .chat-line { margin: 2px 0; word-break: break-word; }
+
+        #chat-input {
+            width: calc(100% - 24px);
+            margin: 0 12px 12px;
+            padding: 10px 12px;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 11px;
+            background: rgba(0, 0, 0, 0.55);
+            border: 2px solid #555;
+            color: white;
+            outline: none;
+            pointer-events: auto;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .mp-title-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .mp-title-button .mc-button {
+            width: auto;
+            min-width: 210px;
+            padding: 12px 16px;
+            margin: 0;
+            font-size: 12px;
+        }
+
+        .mp-panel {
+            width: min(420px, calc(100vw - 32px));
+            margin-top: 100px;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.82);
+            border: 4px solid #fff;
+            text-align: left;
+        }
+
+        .mp-main-panel {
+            width: min(520px, calc(100vw - 32px));
+            margin-top: 80px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .mp-main-panel .mc-button,
+        .mp-submit {
+            width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+        }
+
+        .mp-submit {
+            margin-top: 20px;
+            background-color: #3e8e41;
+        }
+
+        .mp-main-panel h3 {
+            margin: 10px 0 0;
+            padding-bottom: 8px;
+            color: var(--mc-yellow);
+            border-bottom: 2px solid #555;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .mp-label {
+            display: block;
+            margin: 16px 0 8px;
+            color: var(--mc-yellow);
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .mp-input {
+            width: 100%;
+            padding: 14px;
+            background: #111;
+            border: 3px solid #555;
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 11px;
+            outline: none;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        .mp-input:focus {
+            border-color: var(--mc-yellow);
+        }
+
+        .mp-subtext {
+            margin: 16px 0 8px;
+            color: #bbb;
+            font-size: 10px;
+            line-height: 1.7;
+        }
+
+        #mp-list-container {
+            max-height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .friend-item {
+            padding: 16px;
+            background: rgba(35, 35, 35, 0.88);
+            border: 3px solid #555;
+            color: white;
+            cursor: pointer;
+            line-height: 1.6;
+            transition: background 0.1s, border-color 0.1s, transform 0.1s;
+        }
+
+        .friend-item:hover {
+            background: rgba(65, 65, 65, 0.95);
+            border-color: #fff;
+            transform: scale(1.02);
+        }
+
+        .friend-item.online {
+            border-color: #2f9f4a;
+        }
+
+        .friend-item.pending {
+            border-color: var(--mc-yellow);
+            cursor: default;
+        }
+
+        .friend-request-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .friend-accept-btn,
+        .friend-decline-btn {
+            border: 2px solid #000;
+            color: #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            padding: 8px 10px;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: inset -2px -2px rgba(0, 0, 0, 0.35), inset 2px 2px rgba(255, 255, 255, 0.18);
+        }
+
+        .friend-accept-btn {
+            background: #2f9f4a;
+        }
+
+        .friend-decline-btn {
+            background: #a03030;
+        }
+
+        .friend-item-empty {
+            padding: 16px;
+            color: #aaa;
+            text-align: center;
+            font-size: 10px;
+            line-height: 1.7;
+            border: 3px dashed #555;
+        }
+
+        .account-title-button {
+            position: absolute;
+            left: 20px;
+            bottom: 20px;
+            width: 170px;
+            min-width: 170px;
+            margin: 0;
+            font-size: 12px;
+        }
+
+        .account-layout {
+            display: flex;
+            gap: 24px;
+            width: min(1040px, calc(100vw - 32px));
+            height: min(640px, calc(100vh - 120px));
+            margin-top: 74px;
+            align-items: stretch;
+        }
+
+        .account-sidebar, .account-main, .account-modal-card {
+            background: rgba(0,0,0,0.84);
+            border: 4px solid #555;
+            box-shadow: 6px 6px 0 #000;
+        }
+
+        .account-sidebar {
+            width: 300px;
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .account-main {
+            flex: 1;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        .account-thumbnail {
+            height: 145px;
+            border: 4px solid #222;
+            image-rendering: pixelated;
+            box-shadow: inset 0 -24px rgba(0,0,0,0.25);
+        }
+
+        .thumb-forest { background: linear-gradient(#68a8ff 0 38%, #fff 39% 43%, #287a2d 44% 62%, #5a8f2c 63% 70%, #7b5a32 71%); }
+        .thumb-mountain { background: linear-gradient(#7fc8ff 0 35%, #eee 36% 44%, #777 45% 62%, #2c7b35 63% 74%, #705337 75%); }
+        .thumb-desert { background: linear-gradient(#65bfff 0 45%, #f2d27b 46% 72%, #d6a64b 73%); }
+        .thumb-night { background: linear-gradient(#071126 0 45%, #cfd8ff 46% 49%, #142813 50% 72%, #1d1d1d 73%); }
+
+        .account-small-btn {
+            width: 100%;
+            min-width: 0;
+            margin: 0;
+            font-size: 10px;
+            padding: 12px 8px;
+        }
+
+        .account-data {
+            color: #aaa;
+            font-size: 10px;
+            line-height: 1.8;
+        }
+
+        .account-data strong {
+            display: block;
+            color: var(--mc-yellow);
+            word-break: break-word;
+            margin-bottom: 8px;
+        }
+
+        .account-skin-box {
+            border: 3px solid #555;
+            background: rgba(35,35,35,0.9);
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            color: #fff;
+            font-size: 10px;
+        }
+
+        .account-skin-preview {
+            width: 54px;
+            height: 86px;
+            border: 2px solid #222;
+            background: linear-gradient(#eaa27f 0 25%, #00a8a8 26% 62%, #3d3d99 63%);
+            background-size: cover;
+            background-position: center;
+            image-rendering: pixelated;
+        }
+
+        .account-action-row {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+
+        .account-action-row .mc-button {
+            width: 240px;
+            min-width: 0;
+            margin: 0;
+            font-size: 11px;
+        }
+
+        .mc-button.disabled {
+            filter: grayscale(1);
+            opacity: 0.55;
+        }
+
+        .account-content {
+            height: calc(100% - 70px);
+            overflow-y: auto;
+            border: 3px solid #333;
+            padding: 16px;
+            color: #ddd;
+            font-size: 11px;
+            line-height: 1.7;
+        }
+
+        .account-modal {
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.62);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+        }
+
+        .account-modal.hidden-tab { display: none; }
+
+        .account-modal-card {
+            width: min(430px, calc(100vw - 36px));
+            padding: 26px;
+            color: #fff;
+            text-align: left;
+            position: relative;
+        }
+
+        .account-modal-card h2 {
+            color: var(--mc-yellow);
+            margin: 0 0 18px;
+            font-size: 18px;
+        }
+
+        .account-modal-card label {
+            display: block;
+            color: var(--mc-yellow);
+            font-size: 10px;
+            margin: 14px 0 8px;
+        }
+
+        .account-error {
+            color: #ff7777;
+            min-height: 28px;
+            font-size: 10px;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        .account-modal-close {
+            position: absolute;
+            right: 14px;
+            top: 12px;
+        }
+
+        /* =====================================================================
+           ESTILOS MOBILE (TOQUE NA TELA)
+           ===================================================================== */
+        #mobile-hud {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            touch-action: none;
+        }
+
+        .mob-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            pointer-events: auto;
+            text-align: center;
+            color: white;
+            font-family: 'Press Start 2P', cursive;
+            text-shadow: 1px 1px 0 #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            user-select: none;
+            -webkit-user-select: none;
+            touch-action: none;
+        }
+
+        .mob-btn:active {
+            background: rgba(255, 255, 255, 0.6);
+        }
+
+        #mob-dpad {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            width: 150px;
+            height: 150px;
+        }
+
+        .d-btn {
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        #mob-up { top: 0; left: 52px; }
+        #mob-down { bottom: 0; left: 52px; }
+        #mob-left { top: 52px; left: 0; }
+        #mob-right { top: 52px; right: 0; }
+
+        #mob-crouch {
+            top: 52px;
+            left: 52px;
+            border-radius: 50%;
+            font-size: 10px;
+        }
+
+        #mob-jump {
+            position: absolute;
+            bottom: 50px;
+            right: 30px;
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            font-size: 10px;
+        }
+
+        #mob-pause {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            font-size: 20px;
+            border-radius: 8px;
+        }
+
+        #mob-inventory {
+            position: absolute;
+            bottom: 20px;
+            right: 120px;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            font-size: 18px;
+        }
+
+        #mob-fullscreen {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            width: auto;
+            padding: 10px;
+            margin: 0;
+            font-size: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: none;
+            z-index: 1001;
+        }

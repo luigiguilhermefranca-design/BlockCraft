@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BlockCraft v0.7.0.0 alpha</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+    <div id="gameCanvas"></div>
+    <div id="btn-fullscreen" onclick="UI.toggleFullscreen()">🔲</div>
+    
+    <div id="damage-overlay"></div>
+    <div id="water-vision-overlay"></div>
+
+    <div id="crosshair-container">
+        <div id="crosshair" class="hud-hidden"></div>
+        <div id="cooldown-bg"><div id="cooldown-fill"></div></div>
+    </div>
+    
+    <div id="debug" class="hud-hidden">
+        BLOCKCRAFT ULTIMATE<br>
+        FPS: <span id="fps">0</span><br>
+        Chunks: <span id="chunkCount">0</span><br>
+        Partículas: <span id="particleCount">0</span><br>
+        Drops: <span id="itemCount">0</span><br>
+        Horário: <span id="timeOfDay">00:00</span><br>
+        Pos: <span id="posXYZ">0, 0, 0</span><br>
+        Modo: <span id="debugMode">SOBREVIVÊNCIA</span><br>
+        Semente: <span id="worldSeed">0</span>
+    </div>
+
+    <div id="hud-status-bars" class="hud-hidden">
+        <div class="status-container" id="health-bar"></div>
+        <div class="status-container" id="hunger-bar"></div>
+    </div>
+
+    <div id="hotbar-container" class="hud-hidden">
+        <div id="hotbar">
+            <div class="slot active" id="slot-0"><span class="slot-number">1</span><span class="item-count" id="count-0"></span></div>
+            <div class="slot" id="slot-1"><span class="slot-number">2</span><span class="item-count" id="count-1"></span></div>
+            <div class="slot" id="slot-2"><span class="slot-number">3</span><span class="item-count" id="count-2"></span></div>
+            <div class="slot" id="slot-3"><span class="slot-number">4</span><span class="item-count" id="count-3"></span></div>
+            <div class="slot" id="slot-4"><span class="slot-number">5</span><span class="item-count" id="count-4"></span></div>
+            <div class="slot" id="slot-5"><span class="slot-number">6</span><span class="item-count" id="count-5"></span></div>
+            <div class="slot" id="slot-6"><span class="slot-number">7</span><span class="item-count" id="count-6"></span></div>
+            <div class="slot" id="slot-7"><span class="slot-number">8</span><span class="item-count" id="count-7"></span></div>
+            <div class="slot" id="slot-8"><span class="slot-number">9</span><span class="item-count" id="count-8"></span></div>
+        </div>
+        
+        <div id="offhand-display">
+            <div class="slot" id="slot-40"><span class="item-count" id="count-40"></span></div>
+        </div>
+    </div>
+
+    <div id="screen-chat">
+        <div id="chat-log"></div>
+        <input type="text" id="chat-input" autocomplete="off" spellcheck="false" maxlength="256" placeholder="">
+    </div>
+
+    <div id="mobile-hud">
+        <div id="mob-pause" class="mob-btn" onclick="UI.pauseGame()">☰</div>
+
+        <div id="mob-dpad">
+            <div id="mob-up" class="mob-btn d-btn">⬆</div>
+            <div id="mob-down" class="mob-btn d-btn">⬇</div>
+            <div id="mob-left" class="mob-btn d-btn">⬅</div>
+            <div id="mob-right" class="mob-btn d-btn">➡</div>
+            <div id="mob-crouch" class="mob-btn d-btn">▼</div>
+        </div>
+
+        <div id="mob-inventory" class="mob-btn" onclick="UI.toggleInventory()">🎒</div>
+        <div id="mob-jump" class="mob-btn">PULAR</div>
+    </div>
+
+    <div id="screen-title" class="overlay">
+        <div class="mp-title-button">
+            <div class="mc-button" onclick="MultiplayerUI.checkLogin()">MULTIPLAYER 🌐</div>
+        </div>
+        <div class="game-title">BLOCKCRAFT</div>
+        <div class="game-subtitle">Beta village & pillage
+        </div>
+        <div class="mc-button" onclick="UI.showScreen('screen-worlds')">JOGAR</div>
+        <div class="mc-button" onclick="UI.showScreen('screen-settings')">CONFIGURAÇÕES</div>
+        <div class="mc-button" onclick="UI.showScreen('screen-mods')">MODS</div>
+        <div class="account-title-button mc-button" onclick="AccountSystem.open()">Conta</div>
+    </div>
+
+    <div id="version-display">PC v0.7.0.0 Beta</div>
+
+    <div id="screen-worlds" class="overlay menu-hidden">
+        <div class="top-bar">
+            <div class="btn-back" onclick="UI.goBack()">⬅</div>
+            SELECIONAR MUNDO
+        </div>
+        <div class="world-list" id="world-container"></div>
+        <div class="mc-button" onclick="UI.showScreen('screen-create-world')" style="background-color: #4CAF50;">CRIAR NOVO MUNDO</div>
+    </div>
+
+    <div id="screen-create-world" class="overlay menu-hidden">
+        <div class="top-bar">
+            <div class="btn-back" onclick="UI.goBack()">⬅</div>
+            CRIAR NOVO MUNDO
+        </div>
+        <div style="margin-top: 50px;">
+            <input type="text" id="world-name-input" class="mc-input" placeholder="Nome do Mundo" value="Meu Mundo">
+        </div>
+        <div class="mc-button" id="btn-create-mode" onclick="UI.toggleCreationMode()">MODO: SOBREVIVÊNCIA</div>
+        <div class="mc-button" style="background-color: #3e8e41; border-color: #fff; margin-top: 30px;" onclick="UI.createWorld()">GERAR E JOGAR</div>
+    </div>
+
+    <div id="screen-pause" class="overlay menu-hidden">
+        <div class="game-title" style="font-size: 40px; margin-bottom: 40px;">JOGO PAUSADO</div>
+        <div class="mc-button" onclick="UI.resumeGame()">VOLTAR AO JOGO</div>
+        <div class="mc-button" onclick="UI.showScreen('screen-settings')">CONFIGURAÇÕES</div>
+        <div class="mc-button" onclick="UI.showScreen('screen-controls')">CONTROLES</div>
+        <div class="mc-button" onclick="UI.saveAndQuit()" style="background-color: #a03030;">SALVAR E SAIR</div>
+    </div>
+    
+    <div id="screen-death" class="overlay menu-hidden" style="background: rgba(120, 0, 0, 0.7);">
+        <div class="game-title" style="color: #ff5555; text-shadow: 4px 4px 0 #000; font-size: 50px;">Você morreu</div>
+        <div class="mc-button" onclick="Engine.respawn()">1️⃣ Renascer</div>
+        <div class="mc-button" onclick="UI.showScreen('screen-pause')" style="background-color: #444;">2️⃣ Menu</div>
+    </div>
+
+    <div id="screen-settings" class="overlay menu-hidden">
+        <div class="top-bar">
+            <div class="btn-back" onclick="UI.goBack()">⬅</div>
+            CONFIGURAÇÕES
+        </div>
+        <div class="settings-tabs-layout">
+            <div class="settings-tabs-sidebar">
+                <button class="menu-btn" onclick="UI.switchSettingsTab('geral')">Geral ⚙️</button>
+                <button class="menu-btn" onclick="UI.switchSettingsTab('controles')">Controles ⌨️</button>
+                <button class="menu-btn" onclick="UI.showScreen('screen-friends')">Amigos 👥</button>
+                <button class="menu-btn settings-back-btn" onclick="UI.showScreen(gameState.inGame ? 'screen-pause' : 'screen-title')">Voltar</button>
+            </div>
+            <div id="tab-geral" class="settings-tab-panel">
+                <h2>Geral ⚙️</h2>
+                <div class="settings-card">
+                    <label>Modo de Jogo:</label>
+                    <select id="setting-gamemode" class="menu-btn" onchange="UI.applySettingsGamemode()">
+                        <option value="SOBREVIVÊNCIA">Sobrevivência</option>
+                        <option value="CRIATIVO">Criativo</option>
+                    </select>
+                    <div id="gamemode-warning">O modo de jogo só pode ser alterado durante a partida!</div>
+                </div>
+                <div class="settings-card">
+                    <label>Sensibilidade do Mouse:</label>
+                    <input type="range" min="1" max="10" value="5" id="cfg-sensibility">
+                </div>
+                <div class="settings-card">
+                    <label>Distância de Renderização:</label>
+                    <input type="range" min="2" max="90" value="12" id="cfg-render-dist" onchange="Engine.updateRenderDistance()">
+                </div>
+                <button class="menu-btn" id="btn-toggle-particles" onclick="UI.toggleParticles()">PARTÍCULAS: LIGADO</button>
+            </div>
+            <div id="tab-controles" class="settings-tab-panel hidden-tab">
+                <h2>Controles ⌨️</h2>
+                <button class="menu-btn" onclick="UI.setControlType('pc')">Modo PC (Teclado/Mouse)</button>
+                <button class="menu-btn" onclick="UI.setControlType('mobile')">Modo Celular (Toque)</button>
+            </div>
+        </div>
+        <div class="legacy-settings-panel" style="margin-top: 80px; display: flex; flex-direction: column; align-items: center; height: 60vh; overflow-y: auto;">
+            <div class="config-row">
+                <span>SENSIBILIDADE DO MOUSE</span>
+                <input type="range" min="1" max="10" value="5" id="cfg-sensibility" style="width: 300px;">
+            </div>
+            <div class="config-row">
+                <span>DISTÂNCIA DE RENDERIZAÇÃO</span>
+                <input type="range" min="2" max="90" value="12" id="cfg-render-dist" style="width: 300px;" onchange="Engine.updateRenderDistance()">
+            </div>
+            <div class="config-row">
+                <span>SISTEMA DE PARTÍCULAS</span>
+                <div class="mc-button" id="btn-toggle-particles" onclick="UI.toggleParticles()" style="width: 300px;">PARTÍCULAS: LIGADO</div>
+            </div>
+            <div class="config-row">
+                <span>MODO DE JOGO ATUAL</span>
+                <div class="mc-button" id="btn-ingame-mode" onclick="UI.toggleInGameMode()" style="width: 300px;">MODO: ---</div>
+                <span style="color: #aaa; font-size: 9px; text-align: center;">Mudar o modo afeta o voo, invencibilidade e inventário.</span>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-friends" class="overlay menu-hidden">
+        <h1 class="friends-title">Amigos 👥</h1>
+        <div class="friends-add-row">
+            <input type="text" id="friend-input" placeholder="Nick do jogador...">
+            <button class="menu-btn" onclick="FriendsSystem.sendRequest()">Enviar Convite</button>
+        </div>
+        <div class="friends-columns">
+            <div class="friends-panel">
+                <h3>Pedidos Pendentes</h3>
+                <div id="friend-requests-list"></div>
+            </div>
+            <div class="friends-panel">
+                <h3>Meus Amigos</h3>
+                <div id="friends-list"></div>
+            </div>
+        </div>
+        <button class="menu-btn friends-back" onclick="UI.showScreen(gameState.inGame ? 'screen-pause' : 'screen-title')">Voltar</button>
+    </div>
+
+    <div id="screen-controls" class="overlay menu-hidden">
+        <div class="top-bar">
+            <div class="btn-back" onclick="UI.goBack()">⬅</div>
+            CONTROLES DO JOGO
+        </div>
+        <div style="background: rgba(0,0,0,0.8); border: 4px solid #555; padding: 30px; margin-top: 60px; width: 600px;">
+            <ul style="color: #ddd; font-size: 11px; line-height: 2.5; list-style-type: square; font-family: 'Press Start 2P';">
+                <li><span style="color:var(--mc-yellow)">W, A, S, D</span> - Movimentação</li>
+                <li><span style="color:var(--mc-yellow)">ESPAÇO</span> - Pular</li>
+                <li><span style="color:var(--mc-yellow)">DUPLO ESPAÇO</span> - Ativar/Desativar Voo (Criativo)</li>
+                <li><span style="color:var(--mc-yellow)">SHIFT</span> - Agachar / Descer no Voo</li>
+                <li><span style="color:var(--mc-yellow)">E</span> - Abrir/Fechar Inventário</li>
+                <li><span style="color:var(--mc-yellow)">Q</span> - Jogar item selecionado no chão</li>
+                <li><span style="color:var(--mc-yellow)">BOTÃO ESQUERDO</span> - Quebrar Bloco / Arrastar Item</li>
+                <li><span style="color:var(--mc-yellow)">BOTÃO DIREITO</span> - Colocar Bloco / Dividir Pilha</li>
+                <li><span style="color:var(--mc-yellow)">SCROLL MOUSE</span> - Trocar item da Hotbar</li>
+                <li><span style="color:var(--mc-yellow)">1 a 9</span> - Selecionar item da Hotbar</li>
+                <li><span style="color:var(--mc-yellow)">ESC</span> - Pausar Jogo e Acessar Menus</li>
+            </ul>
+        </div>
+    </div>
+
+    <div id="screen-mods" class="overlay menu-hidden">
+        <div class="top-bar">
+            <div class="btn-back" onclick="UI.goBack()">⬅</div>
+            GERENCIADOR DE ARQUIVOS
+        </div>
+        <div class="mods-layout">
+            <div class="mods-sidebar">
+                <div class="sidebar-btn active">Mods e Addons ⚒️</div>
+                <div class="sidebar-btn">Texture Packs 🖼️</div>
+                <div class="sidebar-btn">Shader Packs 🌄</div>
+                <div class="sidebar-btn">Import de Mundos 🌎</div>
+            </div>
+            <div class="mods-content">
+                <div class="mc-button" onclick="document.getElementById('mod-upload').click()" style="background-color: #3e8e41; width: 300px;">📁 IMPORTAR MOD</div>
+                <input type="file" id="mod-upload" accept=".js" style="display: none;" onchange="ModLoader.handleFileUpload(event)">
+                <div id="mod-list-container" style="display: flex; gap: 20px; margin-top: 30px; flex-wrap: wrap; justify-content: center; width: 100%;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-mod-dev" class="overlay menu-hidden">
+        <div class="game-title" style="font-size: 30px; color: #ffaa00;">Em desenvolvimento.</div>
+        <div class="mc-button" onclick="UI.showScreen('screen-mods')" style="margin-top: 40px;">CLIQUE PARA VOLTAR</div>
+    </div>
+
+    <div id="screen-mod-install" class="overlay menu-hidden">
+        <div class="top-bar">
+            <div class="btn-back" onclick="UI.showScreen('screen-mods')">⬅</div>
+            ESCOLHA O MUNDO
+        </div>
+        <div class="world-list" id="install-world-container" style="margin-top: 80px;"></div>
+    </div>
+
+    <div id="screen-edit-world" class="overlay menu-hidden">
+        <div class="top-bar">
+            <div class="btn-back" onclick="UI.showScreen('screen-worlds')">⬅</div>
+            MODIFICAR MUNDO
+        </div>
+        <div class="edit-layout" style="margin-top: 80px;">
+            <div class="edit-tabs">
+                <div class="edit-tab-btn active" onclick="UI.switchEditTab(event, 'geral')">Geral</div>
+                <div class="edit-tab-btn" onclick="UI.switchEditTab(event, 'mods')">Mods</div>
+            </div>
+            <div class="edit-content" id="edit-content-geral">
+                <h3 style="color:white;">Nome do Mundo</h3>
+                <input type="text" id="edit-world-name" class="mc-input">
+                <h3 style="color:white; margin-top: 20px;">Modo de Jogo</h3>
+                <div class="mc-button" id="edit-world-mode" onclick="UI.toggleEditMode()" style="width: 300px;">MODO: ---</div>
+                <div class="mc-button" onclick="UI.saveWorldEdits()" style="background-color: #3e8e41; margin-top: 40px;">SALVAR ALTERAÇÕES</div>
+            </div>
+            <div class="edit-content" id="edit-content-mods" style="display: none;">
+                <h3 style="color:white;">Mods Ativos neste Mundo</h3>
+                <div id="edit-world-mods-list" style="display: flex; flex-direction: column; gap: 10px; margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-account" class="overlay menu-hidden">
+        <div class="top-bar"><div class="btn-back" onclick="UI.showScreen('screen-title')">⬅</div>Contas</div>
+        <div class="account-layout">
+            <aside class="account-sidebar">
+                <div id="account-thumb" class="account-thumbnail thumb-forest"></div>
+                <div class="mc-button account-small-btn" onclick="AccountSystem.cycleThumbnail()">Trocar Miniatura</div>
+                <div class="account-data">
+                    <div>Nick</div>
+                    <strong id="account-nick-view">---</strong>
+                    <div>Email</div>
+                    <strong id="account-email-view">---</strong>
+                </div>
+                <div class="account-skin-box" onclick="AccountSystem.openSkinPanel()">
+                    <div id="account-skin-preview" class="account-skin-preview"></div>
+                    <span>Skin atual</span>
+                </div>
+                <div class="mc-button account-small-btn" onclick="AccountSystem.switchAccount()">Trocar Conta Google</div>
+            </aside>
+            <main class="account-main">
+                <div class="account-action-row">
+                    <div class="mc-button" id="btn-account-worlds" onclick="AccountSystem.showWorlds()">Seus Mundos</div>
+                    <div class="mc-button" id="btn-account-captures" onclick="AccountSystem.showCaptures()">Capturas de Tela</div>
+                </div>
+                <div id="account-content" class="account-content"></div>
+            </main>
+        </div>
+        <div id="account-create-modal" class="account-modal hidden-tab">
+            <div class="account-modal-card">
+                <h2>Criar Conta</h2>
+                <label>Seu nick</label>
+                <input type="text" id="account-create-nick" class="mp-input" placeholder="Ex: noch" maxlength="24">
+                <label>Seu Email</label>
+                <input type="email" id="account-create-email" class="mp-input" placeholder="seuemail@gmail.com" maxlength="80">
+                <div id="account-create-error" class="account-error"></div>
+                <div class="mc-button mp-submit" onclick="AccountSystem.createAccount()">Criar Conta</div>
+            </div>
+        </div>
+        <div id="account-skin-modal" class="account-modal hidden-tab">
+            <div class="account-modal-card">
+                <div class="btn-back account-modal-close" onclick="AccountSystem.closeSkinPanel()">â¬…</div>
+                <h2>Skin</h2>
+                <div class="mc-button mp-submit" onclick="document.getElementById('account-skin-file').click()">Importar Skin ðŸ“‚</div>
+                <input type="file" id="account-skin-file" accept="image/png" style="display:none" onchange="AccountSystem.importSkin(event)">
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-mp-login" class="overlay menu-hidden">
+        <div class="top-bar"><div class="btn-back" onclick="UI.showScreen('screen-title')">⬅</div>IDENTIFICAÇÃO MULTIPLAYER</div>
+        <div class="mp-panel">
+            <div class="mp-subtext">Desculpe, crie uma conta para poder acessar o multiplayer</div>
+            <div class="mc-button mp-submit" onclick="AccountSystem.open()">Criar Conta</div>
+        </div>
+    </div>
+
+    <div id="screen-mp-main" class="overlay menu-hidden">
+        <div class="top-bar"><div class="btn-back" onclick="UI.showScreen('screen-title')">⬅</div>MULTIPLAYER</div>
+        <div class="mp-main-panel">
+            <div class="mc-button" onclick="UI.showScreen('screen-mp-add-server')">ADICIONAR SERVIDOR 🖥️</div>
+            <div class="mc-button" onclick="UI.showScreen('screen-mp-add-friend')">ADICIONAR AMIGO 👤</div>
+
+            <h3>Seus Amigos / Servidores</h3>
+            <div id="mp-list-container"></div>
+        </div>
+    </div>
+
+    <div id="screen-mp-add-server" class="overlay menu-hidden">
+        <div class="top-bar"><div class="btn-back" onclick="UI.showScreen('screen-mp-main')">⬅</div>NOVO SERVIDOR</div>
+        <div class="mp-panel">
+            <label class="mp-label">Nome do Servidor:</label>
+            <input type="text" id="mp-server-name" class="mp-input" placeholder="Meu Super Server" maxlength="40">
+
+            <label class="mp-label">Código / IP do Servidor:</label>
+            <input type="text" id="mp-server-code" class="mp-input" placeholder="Ex: 192.168.0.1 ou CODIGO123" maxlength="80">
+
+            <div class="mp-subtext">Abra o "BlockCraft Server Create" para criar um servidor, ou use um código de servidor para entrar no mundo de outro player.</div>
+
+            <div class="mc-button mp-submit" onclick="MultiplayerUI.addServer()">SALVAR SERVIDOR</div>
+        </div>
+    </div>
+
+    <div id="screen-mp-add-friend" class="overlay menu-hidden">
+        <div class="top-bar"><div class="btn-back" onclick="UI.showScreen('screen-mp-main')">⬅</div>NOVO AMIGO</div>
+        <div class="mp-panel">
+            <div class="mp-subtext">Adicione o PlayerNick e a Conta Google do seu amigo para encontra-lo.</div>
+
+            <label class="mp-label">Player Nick do Amigo:</label>
+            <input type="text" id="mp-friend-nick" class="mp-input" placeholder="Nick dele" maxlength="24">
+
+            <label class="mp-label">Conta Google do Amigo:</label>
+            <input type="email" id="mp-friend-email" class="mp-input" placeholder="email@gmail.com" maxlength="80">
+
+            <div class="mc-button mp-submit" onclick="MultiplayerUI.addFriend()">ADICIONAR AMIGO</div>
+        </div>
+    </div>
+
+    <div id="screen-inventory" class="overlay menu-hidden">
+        <div class="creative-inventory-panel" id="creative-inventory-panel">
+            <div class="creative-tabs" id="creative-tabs"></div>
+            <div class="creative-content">
+                <div class="creative-title" id="creative-title"></div>
+                <div class="creative-items" id="creative-items"></div>
+            </div>
+        </div>
+        <div class="mc-inventory-container">
+            <div class="inv-top-section">
+                <div class="workstation-panel" id="workstation-panel"></div>
+                <div class="inv-player-section">
+                    <div class="inv-armor-slots">
+                        <div class="inv-armor-slot inv-slot-common" data-slot="36" data-type="helmet"><span class="item-count"></span></div>
+                        <div class="inv-armor-slot inv-slot-common" data-slot="37" data-type="chest"><span class="item-count"></span></div>
+                        <div class="inv-armor-slot inv-slot-common" data-slot="38" data-type="legs"><span class="item-count"></span></div>
+                        <div class="inv-armor-slot inv-slot-common" data-slot="39" data-type="boots"><span class="item-count"></span></div>
+                    </div>
+                    <div class="inv-player-preview">
+                        <div class="steve-model">
+                            <div class="steve-head">
+                                <div class="steve-hair"></div>
+                                <div class="steve-eyes">
+                                    <div class="steve-eye"><div class="steve-pupil"></div></div>
+                                    <div class="steve-eye"><div class="steve-pupil" style="left:0;right:auto;"></div></div>
+                                </div>
+                            </div>
+                            <div class="steve-body"></div>
+                            <div class="steve-arm-l"></div>
+                            <div class="steve-arm-r"></div>
+                            <div class="steve-leg-l"></div>
+                            <div class="steve-leg-r"></div>
+                        </div>
+                    </div>
+                    <div class="inv-offhand-wrapper">
+                        <div class="inv-offhand-slot inv-slot-common" data-slot="40" data-type="shield"><span class="item-count"></span></div>
+                    </div>
+                </div>
+
+                <div class="inv-crafting-section">
+                    <div>
+                        <div class="inv-title">Crafting</div>
+                        <div class="inv-crafting-grid">
+                            <div class="inv-slot-common" data-slot="41"><span class="item-count"></span></div>
+                            <div class="inv-slot-common" data-slot="42"><span class="item-count"></span></div>
+                            <div class="inv-slot-common" data-slot="43"><span class="item-count"></span></div>
+                            <div class="inv-slot-common" data-slot="44"><span class="item-count"></span></div>
+                        </div>
+                    </div>
+                    <div class="inv-crafting-arrow">➔</div>
+                    <div style="margin-top: 15px;">
+                        <div class="inv-result-slot inv-slot-common" data-slot="45"><span class="item-count"></span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="inv-title">Inventory</div>
+                <div class="inv-main-grid" id="inv-main-grid"></div>
+            </div>
+
+            <div>
+                <div class="inv-hotbar-grid" id="inv-hotbar-grid"></div>
+            </div>
+            <div class="inventory-trash" id="inventory-trash" title="Destruir item">X</div>
+        </div>
+    </div>
+
+    <div id="drag-item-cursor">
+        <span id="drag-item-count"></span>
+    </div>
+    <script src="js/game.js"></script>
+</body>
+</html>
